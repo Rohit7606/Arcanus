@@ -1,0 +1,12 @@
+[tool.ruff]
+target-version = "py312"
+[tool.ruff.lint]
+select = ["E4","E7","E9","F","I","B","UP","ASYNC"]
+[tool.pytest.ini_options]
+testpaths=["tests"]
+[tool.mypy]
+ignore_missing_imports=true
+follow_imports="silent"
+[[tool.mypy.overrides]]
+module=["litellm.*"]
+follow_imports="skip"
