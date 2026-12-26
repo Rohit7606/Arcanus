@@ -1,0 +1,39 @@
+name: Verify Arcanus
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ARC_MODE: demo
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Policy and API
+        working-directory: backend
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pip check
+          ruff check app tests measure.py
+          ruff format --check app tests measure.py
+          mypy app
+          python -m pytest -q
+      - name: Console and local browser workflows
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+          npm run typecheck
+          npx playwright install --with-deps chromium
+          npm test
