@@ -19,6 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
+      - name: Check guides, references and artwork
+        run: python tools/check_docs.py
       - name: Policy and API
         working-directory: backend
         run: |
